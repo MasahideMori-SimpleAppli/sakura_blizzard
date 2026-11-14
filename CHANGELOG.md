@@ -1,3 +1,21 @@
+## 7.0.0
+
+### Breaking changes
+
+* `ElementsFlowView.updateObjPosition` now returns `bool` (true if the object's position was reset to the top) instead of `void`.
+* `Sp3dPhysics.velocity` is now read only once per physics step. Previously it was read twice per step, so custom physics classes that update internal state inside the `velocity` getter will now advance at half the previous rate. To keep the previous motion, advance your internal state by two units per call.
+* The physics step now runs at exactly the specified `fps`. Previously the timer interval was truncated to whole milliseconds, so objects moved slightly faster than intended (e.g. about 4% faster at 60 fps, about 16% faster at 144 fps).
+
+### Improvements
+
+* Replaced `Timer.periodic` with a vsync-synchronized `Ticker` and a fixed-timestep accumulator. Animation now pauses while the widget is not visible (e.g. when the app is in the background), and accumulated time is clamped to avoid sudden jumps after a stall.
+* Added render interpolation between physics steps, so objects move smoothly on every frame even when the display refresh rate differs from `fps` (e.g. 60 fps on a 120/144 Hz display). Position resets are not interpolated.
+* Fixed a possible null check error that occurred when a physics class returned null from `velocity` on the second of the two reads in the same step.
+* Fixed `BasicDropPhysics` and `RainDropPhysics` not receiving the `fps` value from the built-in views, which caused them to move at the wrong speed when `fps` was not 60.
+* `PopPhysics`, `DirectionalPopPhysics`, `ConfettiHirahiraPhysics` and `DirectionalConfettiHirahiraPhysics` now apply gravity and damping based on elapsed time, so their motion no longer changes with `fps`. The default look at 60 fps is unchanged.
+* `ConfettiHirahiraPhysics` and `DirectionalConfettiHirahiraPhysics` now measure `maxBurstFrames` and `transitionFrames` by elapsed time in units of 1/120 second, independent of `fps`. The documentation has been corrected accordingly (the default 120 is 1 second, not 2 seconds).
+* Hirahira motion now wraps its swing cycle continuously, without a small jump at the end of each cycle.
+
 ## 6.1.3
 
 * Updated `simple_3d_renderer` dependency to ^24.0.0.

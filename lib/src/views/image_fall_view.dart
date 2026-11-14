@@ -90,9 +90,9 @@ class ImageFallView extends StatefulWidget {
       case EnumDropType.hirahiraDrop:
         return HirahiraDropPhysics(viewSize, fps: fps);
       case EnumDropType.basicDrop:
-        return BasicDropPhysics();
+        return BasicDropPhysics(fps: fps);
       case EnumDropType.rainDrop:
-        return RainDropPhysics();
+        return RainDropPhysics(fps: fps);
     }
   }
 

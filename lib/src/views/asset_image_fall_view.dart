@@ -102,9 +102,9 @@ class _AssetImageFallViewState extends State<AssetImageFallView> {
       case EnumDropType.hirahiraDrop:
         return HirahiraDropPhysics(widget.viewSize, fps: widget.fps);
       case EnumDropType.basicDrop:
-        return BasicDropPhysics();
+        return BasicDropPhysics(fps: widget.fps);
       case EnumDropType.rainDrop:
-        return RainDropPhysics();
+        return RainDropPhysics(fps: widget.fps);
     }
   }
 

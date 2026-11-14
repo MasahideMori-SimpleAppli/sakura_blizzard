@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 
+import 'package:sakura_blizzard/src/physics/util_damped_step.dart';
+
 ///
 /// (en) A class for physics calculations that simulates confetti
 ///      bursting outward in all directions, then smoothly transitioning
@@ -28,13 +30,13 @@ class ConfettiHirahiraPhysics extends Sp3dPhysics {
   /// 0: 爆発, 1: 遷移, 2: 落下
   int _phase = 0;
 
-  /// 爆発フェーズの最大フレーム数
+  /// 爆発フェーズの長さ（1/120秒単位）
   final int maxBurstFrames;
-  int _burstFrames = 0;
+  double _burstFrames = 0;
 
-  /// 遷移フェーズのフレーム数と進捗
+  /// 遷移フェーズの長さ（1/120秒単位）と進捗
   final int transitionFrames;
-  int _transitionFrames = 0;
+  double _transitionFrames = 0;
 
   /// 落下フェーズ（HirahiraDrop相当）
   double _nowPoint = 0;
@@ -57,12 +59,15 @@ class ConfettiHirahiraPhysics extends Sp3dPhysics {
   /// * [size] : The widget size. Used for hirahira fall calculation.
   /// * [minBurstSpeed] : Minimum initial burst speed.
   /// * [maxBurstSpeed] : Maximum initial burst speed.
-  /// * [gravity] : Gravitational acceleration during burst phase.
-  /// * [damping] : Air resistance damping factor during burst phase (0–1).
-  /// * [maxBurstFrames] : Maximum number of frames in the burst phase.
-  ///   Defaults to 120 (2 seconds at 60fps).
-  /// * [transitionFrames] : Number of frames to smoothly interpolate
-  ///   between burst and hirahira phases. Defaults to 60 (1 second at 60fps).
+  /// * [gravity] : Gravitational acceleration per 1/120 second
+  ///   during burst phase.
+  /// * [damping] : Air resistance damping factor per 1/120 second
+  ///   during burst phase (0–1).
+  /// * [maxBurstFrames] : Length of the burst phase, in units of 1/120 second.
+  ///   Defaults to 120 (1 second).
+  /// * [transitionFrames] : Length of the smooth interpolation
+  ///   between burst and hirahira phases, in units of 1/120 second.
+  ///   Defaults to 60 (0.5 seconds).
   /// * [baseFallSpeed] : Base falling speed in hirahira phase.
   /// * [minShiftValue] : Min lateral swing range in hirahira phase.
   /// * [maxShiftValue] : Max lateral swing range in hirahira phase.
@@ -122,34 +127,40 @@ class ConfettiHirahiraPhysics extends Sp3dPhysics {
 
   /// ひらひら落下の速度ベクトルを計算する。
   Sp3dV3D _calcHirahira() {
-    _nowPoint += 1;
-    if (_nowPoint * speed > (_targetLength / _shiftValue)) {
-      _nowPoint = 1;
+    _nowPoint += 2;
+    final double period = _targetLength / _shiftValue;
+    if (_nowPoint * speed > period) {
+      _nowPoint -= period / speed;
     }
     final double x = (_convertSineWave(_nowPoint) * _lrMovement).toDouble();
     return Sp3dV3D(0, -1 * _fallSpeed * speed, 0) + Sp3dV3D(x * speed, 0, 0);
   }
 
+  /// 爆発の速度を経過時間分（1/120秒単位）進める。
+  void _advanceBurst(double steps) {
+    _vx = advanceDampedVelocity(_vx, 0, damping, steps);
+    _vy = advanceDampedVelocity(_vy, gravity, damping, steps);
+  }
+
   /// object motion velocity.
   @override
   Sp3dV3D? get velocity {
+    final double steps = 2 * speed;
     if (_phase == 0) {
       // 爆発フェーズ
-      _vy -= gravity * speed;
-      _vx *= damping;
-      _vy *= damping;
-      _burstFrames += 1;
+      _advanceBurst(steps);
+      _burstFrames += steps;
       if (_burstFrames >= maxBurstFrames) {
         _phase = 1;
       }
       return Sp3dV3D(_vx, _vy, 0) * speed;
     } else if (_phase == 1) {
       // 遷移フェーズ: 爆発とひらひらをlerpでブレンド
-      _vy -= gravity * speed;
-      _vx *= damping;
-      _vy *= damping;
-      _transitionFrames += 1;
-      final double t = _transitionFrames / transitionFrames;
+      _advanceBurst(steps);
+      _transitionFrames += steps;
+      final double t = transitionFrames > 0
+          ? min(_transitionFrames / transitionFrames, 1.0)
+          : 1.0;
       final Sp3dV3D burstV = Sp3dV3D(_vx, _vy, 0) * speed;
       final Sp3dV3D hirahiraV = _calcHirahira();
       if (_transitionFrames >= transitionFrames) {

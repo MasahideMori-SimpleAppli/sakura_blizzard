@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:simple_3d/simple_3d.dart';
 
+import 'package:sakura_blizzard/src/physics/util_damped_step.dart';
+
 ///
 /// (en) A class for physics calculations that simulates confetti
 ///      bursting outward from the center, like a surprise party popper.
@@ -20,10 +22,10 @@ class PopPhysics extends Sp3dPhysics {
   double _vx;
   double _vy;
 
-  /// 重力加速度（毎フレーム _vy に加算される）
+  /// 重力加速度（1/120秒ごとに _vy に加算される）
   final double gravity;
 
-  /// 空気抵抗による減衰率（0〜1、1に近いほど減衰しない）
+  /// 空気抵抗による減衰率（1/120秒あたり。0〜1、1に近いほど減衰しない）
   final double damping;
 
   /// 速度がこの値を下回ったら停止とみなす閾値
@@ -39,8 +41,8 @@ class PopPhysics extends Sp3dPhysics {
   /// * [minBurstSpeed] : Minimum initial burst speed.
   /// * [maxBurstSpeed] : Maximum initial burst speed.
   /// * [gravity] : Gravitational acceleration added to vertical velocity
-  ///   each frame. Larger values make objects fall faster.
-  /// * [damping] : Air resistance damping factor (0–1).
+  ///   every 1/120 second. Larger values make objects fall faster.
+  /// * [damping] : Air resistance damping factor per 1/120 second (0–1).
   ///   1 means no damping, 0 means instant stop.
   /// * [stopThreshold] : The object stops when both vx and vy drop below
   ///   this value. Defaults to 0.01.
@@ -81,15 +83,14 @@ class PopPhysics extends Sp3dPhysics {
   double get speed => 60 / fps;
 
   /// object motion velocity.
-  /// 毎フレーム呼ばれるたびに重力加算・減衰を適用して速度を更新する。
+  /// 呼ばれるたびに1フレーム分の重力加算・減衰を適用して速度を更新する。
   /// 速度がほぼ0になったら null を返して停止する。
   @override
   Sp3dV3D? get velocity {
-    // 重力を加算（下方向 = Yのマイナス）
-    _vy -= gravity * speed;
-    // 空気抵抗で減衰
-    _vx *= damping;
-    _vy *= damping;
+    // 重力加算と空気抵抗による減衰を、経過時間分（1/120秒単位）まとめて適用
+    final double steps = 2 * speed;
+    _vx = advanceDampedVelocity(_vx, 0, damping, steps);
+    _vy = advanceDampedVelocity(_vy, gravity, damping, steps);
     // 速度がほぼ0になったら止める
     if (_vx.abs() < stopThreshold && _vy.abs() < stopThreshold) return null;
     return Sp3dV3D(_vx, _vy, 0) * speed;

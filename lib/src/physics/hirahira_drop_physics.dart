@@ -84,9 +84,11 @@ class HirahiraDropPhysics extends Sp3dPhysics {
   /// object motion velocity.
   @override
   Sp3dV3D? get velocity {
-    _nowPoint += 1;
-    if (_nowPoint * speed > (_targetLength / _shiftValue)) {
-      _nowPoint = 1;
+    // 1/120秒単位で進める（60fpsで1フレームあたり2）
+    _nowPoint += 2;
+    final double period = _targetLength / _shiftValue;
+    if (_nowPoint * speed > period) {
+      _nowPoint -= period / speed;
     }
     final double x = (_convertSineWave(_nowPoint) * _lrMovement).toDouble();
     return Sp3dV3D(0, -1 * _fallSpeed * speed, 0) + Sp3dV3D(x * speed, 0, 0);
