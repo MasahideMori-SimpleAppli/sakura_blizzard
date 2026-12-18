@@ -1,3 +1,15 @@
+## 8.0.0 - 2026-12-18
+
+### Breaking changes
+
+* Migrated from the deprecated `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (`material_ui: ^1.14.0`).
+* Raised the minimum supported Dart SDK to `>=3.13.0 <4.0.0` and Flutter SDK to `>=3.47.0`.
+
+### Improvements
+
+* Updated `simple_3d_renderer` dependency to `^24.0.1`.
+* Formatted source files with the Dart 3.7+ tall style formatter.
+
 ## 7.0.0
 
 ### Breaking changes

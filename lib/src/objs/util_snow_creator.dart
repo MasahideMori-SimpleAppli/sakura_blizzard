@@ -19,8 +19,11 @@ class UtilSnowCreator {
   /// * [theta] : 360 for a circle. 180 for a semicircle. The range is 1-360 degrees.
   ///
   /// Returns 3d circle vertices.
-  static List<Sp3dV3D> _snowCircleV3d(double r, int fragments,
-      {double theta = 360}) {
+  static List<Sp3dV3D> _snowCircleV3d(
+    double r,
+    int fragments, {
+    double theta = 360,
+  }) {
     // 回転角（逆時計周り）
     final double radian = theta / fragments * Sp3dConstantValues.toRadian;
     // 始点から終点への軸ベクトルを考える。
@@ -48,15 +51,22 @@ class UtilSnowCreator {
   /// * [material] : face material
   ///
   /// Returns 3d circle obj.
-  static Sp3dObj snow(double r,
-      {int fragments = 18, double theta = 360, Sp3dMaterial? material}) {
+  static Sp3dObj snow(
+    double r, {
+    int fragments = 18,
+    double theta = 360,
+    Sp3dMaterial? material,
+  }) {
     List<Sp3dV3D> serialized = _snowCircleV3d(r, fragments, theta: theta);
     List<int> indexes = UtilSp3dList.getIndexes(serialized, 0);
     indexes.add(0);
-    return Sp3dObj(serialized, [
-      Sp3dFragment([Sp3dFace(indexes, 0)])
-    ], [
-      material ?? FSp3dMaterial.white,
-    ], []);
+    return Sp3dObj(
+      serialized,
+      [
+        Sp3dFragment([Sp3dFace(indexes, 0)]),
+      ],
+      [material ?? FSp3dMaterial.white],
+      [],
+    );
   }
 }

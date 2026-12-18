@@ -1,5 +1,6 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 
@@ -51,13 +52,15 @@ class HirahiraDropPhysics extends Sp3dPhysics {
   /// * [fps] : The screen fps.
   /// * [minShiftValue] : Parameters related to petal swing width.
   /// * [maxShiftValue] : Parameters related to petal swing width.
-  HirahiraDropPhysics(this.size,
-      {double? rotationSpeed,
-      double? rotationDirection,
-      this.baseFallSpeed = 0.7,
-      this.fps = 60,
-      this.minShiftValue = 1.5,
-      this.maxShiftValue = 3.0}) {
+  HirahiraDropPhysics(
+    this.size, {
+    double? rotationSpeed,
+    double? rotationDirection,
+    this.baseFallSpeed = 0.7,
+    this.fps = 60,
+    this.minShiftValue = 1.5,
+    this.maxShiftValue = 3.0,
+  }) {
     this.rotationSpeed = rotationSpeed ?? Random().nextDouble() / 10 + 0.01;
     this.rotationDirection =
         rotationDirection ?? (Random().nextBool() ? 1.0 : -1.0);
@@ -65,8 +68,10 @@ class HirahiraDropPhysics extends Sp3dPhysics {
         ? Sp3dV3D(1, 1, 0).nor()
         : Sp3dV3D(-1, 1, 0).nor();
     _fallSpeed = Random().nextDouble() + baseFallSpeed;
-    _shiftValue =
-        VRange(min: minShiftValue, max: maxShiftValue).getRandomInRange();
+    _shiftValue = VRange(
+      min: minShiftValue,
+      max: maxShiftValue,
+    ).getRandomInRange();
     _targetLength = size.width > size.height ? size.width : size.height;
   }
 

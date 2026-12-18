@@ -12,5 +12,5 @@ enum EnumDropType {
   spinDrop3D,
   hirahiraDrop,
   basicDrop,
-  rainDrop
+  rainDrop,
 }

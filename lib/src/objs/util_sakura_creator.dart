@@ -24,8 +24,13 @@ class UtilSakuraCreator {
   /// * [zPosition] : base z position.
   ///
   /// Returns 3d sakuraPetal vertices.
-  static List<Sp3dV3D> _sakuraPetalV3d(double w, double h, double notchLen,
-      {int resolution = 12, double zPosition = 0}) {
+  static List<Sp3dV3D> _sakuraPetalV3d(
+    double w,
+    double h,
+    double notchLen, {
+    int resolution = 12,
+    double zPosition = 0,
+  }) {
     final double left = -w / 2;
     final double right = w / 2;
     final double top = h / 2;
@@ -40,10 +45,12 @@ class UtilSakuraCreator {
     //　逆時計回りで作成
     int splitPoints = resolution ~/ 2;
     r.addAll(
-        UtilBezier.bezierCurve(notchLeft, mostLeft, bottomPoint, splitPoints));
+      UtilBezier.bezierCurve(notchLeft, mostLeft, bottomPoint, splitPoints),
+    );
     r.add(bottomPoint);
-    r.addAll(UtilBezier.bezierCurve(
-        bottomPoint, mostRight, notchRight, splitPoints));
+    r.addAll(
+      UtilBezier.bezierCurve(bottomPoint, mostRight, notchRight, splitPoints),
+    );
     r.add(notchRight);
     return r;
   }
@@ -68,18 +75,33 @@ class UtilSakuraCreator {
   /// and back petals will be generated half this value back on the z-axis.
   ///
   /// Returns 3d cube obj.
-  static Sp3dObj sakuraPetal(double w, double h, double notchLen,
-      {int resolution = 12, double zDistance = 0.0002}) {
-    List<Sp3dV3D> front = _sakuraPetalV3d(w, h, notchLen,
-        resolution: resolution, zPosition: zDistance / 2);
-    List<Sp3dV3D> back = _sakuraPetalV3d(w, h, notchLen,
-            resolution: resolution, zPosition: -1 * zDistance / 2)
-        .reversed
-        .toList();
+  static Sp3dObj sakuraPetal(
+    double w,
+    double h,
+    double notchLen, {
+    int resolution = 12,
+    double zDistance = 0.0002,
+  }) {
+    List<Sp3dV3D> front = _sakuraPetalV3d(
+      w,
+      h,
+      notchLen,
+      resolution: resolution,
+      zPosition: zDistance / 2,
+    );
+    List<Sp3dV3D> back = _sakuraPetalV3d(
+      w,
+      h,
+      notchLen,
+      resolution: resolution,
+      zPosition: -1 * zDistance / 2,
+    ).reversed.toList();
     List<Sp3dFragment> fragments = [];
     Sp3dFace frontFace = Sp3dFace(UtilSp3dList.getIndexes(front, 0), 0);
-    Sp3dFace backFace =
-        Sp3dFace(UtilSp3dList.getIndexes(back, front.length), 0);
+    Sp3dFace backFace = Sp3dFace(
+      UtilSp3dList.getIndexes(back, front.length),
+      0,
+    );
     fragments.add(Sp3dFragment([frontFace, backFace]));
     front.addAll(back);
     return Sp3dObj(front, fragments, [SakuraBlizzardMaterials.sakura], []);

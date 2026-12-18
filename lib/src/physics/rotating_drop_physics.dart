@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:simple_3d/simple_3d.dart';
 
 ///
@@ -22,8 +23,11 @@ class RotatingDropPhysics extends Sp3dPhysics {
   /// the object counterclockwise or clockwise, as 1 or -1.
   /// If not specified, a random value will be set.
   /// * [fps] : The screen fps.
-  RotatingDropPhysics(
-      {double? rotationSpeed, double? rotationDirection, this.fps = 60}) {
+  RotatingDropPhysics({
+    double? rotationSpeed,
+    double? rotationDirection,
+    this.fps = 60,
+  }) {
     this.rotationSpeed = rotationSpeed ?? Random().nextDouble() / 10 + 0.01;
     this.rotationDirection =
         rotationDirection ?? (Random().nextBool() ? 1.0 : -1.0);

@@ -4,7 +4,11 @@ import 'dart:math';
 /// 不動点 v* = -gravity * damping / (1 - damping) を用いて厳密に計算するため、
 /// steps の刻み方（fps）によらず同じ時間経過で同じ値になる。
 double advanceDampedVelocity(
-    double v, double gravity, double damping, double steps) {
+  double v,
+  double gravity,
+  double damping,
+  double steps,
+) {
   if (damping == 1) {
     return v - gravity * steps;
   }

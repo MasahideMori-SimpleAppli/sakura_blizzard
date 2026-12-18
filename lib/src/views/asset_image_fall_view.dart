@@ -1,5 +1,6 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
@@ -116,14 +117,22 @@ class _AssetImageFallViewState extends State<AssetImageFallView> {
     final double objSize = targetSize.getRandomInRange();
     final int targetImageIndex = Random().nextInt(imgs.length);
     final Sp3dObj r = UtilImageTileCreator.imageTile(
-        objSize, imgs[targetImageIndex], backImgs[targetImageIndex]);
+      objSize,
+      imgs[targetImageIndex],
+      backImgs[targetImageIndex],
+    );
     r.physics = _getDropPhysics();
     if (r.physics!.rotateAxis != null) {
       r.rotate(r.physics!.rotateAxis!, Random().nextDouble() * 360 * pi / 180);
     }
     if (widget.isRandomPositionY) {
-      r.move(Sp3dV3D(widget.viewSize.width * Random().nextDouble(),
-          (widget.viewSize.height * 1.125) * Random().nextDouble(), 0));
+      r.move(
+        Sp3dV3D(
+          widget.viewSize.width * Random().nextDouble(),
+          (widget.viewSize.height * 1.125) * Random().nextDouble(),
+          0,
+        ),
+      );
     } else {
       r.move(Sp3dV3D(widget.viewSize.width * Random().nextDouble(), 0, 0));
     }
@@ -166,18 +175,20 @@ class _AssetImageFallViewState extends State<AssetImageFallView> {
     }
     // Change detection handling for platforms where window sizes change.
     // Force reconfiguration by UniqueKey.
-    return LayoutBuilder(builder: (context, boxConstraints) {
-      return ElementsFlowView(
-        viewSize: widget.viewSize,
-        frontLayerElements: _frontObjs,
-        backLayerElements: _backObjs,
-        minBrightness: widget.minBrightness,
-        fps: widget.fps,
-        key: UniqueKey(),
-        showIndicatorOnLoading: widget.showIndicatorOnLoading,
-        enablePositionReset: widget.enablePositionReset,
-        child: widget.child,
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, boxConstraints) {
+        return ElementsFlowView(
+          viewSize: widget.viewSize,
+          frontLayerElements: _frontObjs,
+          backLayerElements: _backObjs,
+          minBrightness: widget.minBrightness,
+          fps: widget.fps,
+          key: UniqueKey(),
+          showIndicatorOnLoading: widget.showIndicatorOnLoading,
+          enablePositionReset: widget.enablePositionReset,
+          child: widget.child,
+        );
+      },
+    );
   }
 }

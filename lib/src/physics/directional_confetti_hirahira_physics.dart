@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 
@@ -98,8 +98,8 @@ class DirectionalConfettiHirahiraPhysics extends Sp3dPhysics {
     double? rotationSpeed,
     double? rotationDirection,
     this.fps = 60,
-  })  : _vx = 0,
-        _vy = 0 {
+  }) : _vx = 0,
+       _vy = 0 {
     final Random random = Random();
 
     // 指向性爆発の初速
@@ -113,8 +113,10 @@ class DirectionalConfettiHirahiraPhysics extends Sp3dPhysics {
 
     // 落下フェーズのパラメータ
     _fallSpeed = random.nextDouble() + baseFallSpeed;
-    _shiftValue =
-        VRange(min: minShiftValue, max: maxShiftValue).getRandomInRange();
+    _shiftValue = VRange(
+      min: minShiftValue,
+      max: maxShiftValue,
+    ).getRandomInRange();
     _targetLength = size.width > size.height ? size.width : size.height;
 
     this.rotationSpeed = rotationSpeed ?? random.nextDouble() / 10 + 0.01;

@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:simple_3d_renderer/simple_3d_renderer.dart';
@@ -38,17 +38,18 @@ class ElementsFlowView extends StatefulWidget {
   /// while loading. If false, the child will be displayed.
   /// * [enablePositionReset] : Specifies whether the object's position is
   /// reset after it falls. Set to false for one-time effects.
-  const ElementsFlowView(
-      {required this.child,
-      required this.viewSize,
-      required this.frontLayerElements,
-      required this.backLayerElements,
-      this.fps = 60,
-      this.minBrightness = 0.80,
-      this.resetRandomX = true,
-      this.showIndicatorOnLoading = true,
-      this.enablePositionReset = true,
-      super.key});
+  const ElementsFlowView({
+    required this.child,
+    required this.viewSize,
+    required this.frontLayerElements,
+    required this.backLayerElements,
+    this.fps = 60,
+    this.minBrightness = 0.80,
+    this.resetRandomX = true,
+    this.showIndicatorOnLoading = true,
+    this.enablePositionReset = true,
+    super.key,
+  });
 
   @override
   State<ElementsFlowView> createState() => _ElementsFlowViewState();
@@ -78,8 +79,13 @@ class ElementsFlowView extends StatefulWidget {
           if (resetRandomX) {
             final Sp3dV3D diff = Sp3dV3D(0, 0, 0) - obj.getCenter();
             obj.move(diff);
-            obj.move(Sp3dV3D(viewSize.width * Random().nextDouble(),
-                viewSize.height * 1.125, 0));
+            obj.move(
+              Sp3dV3D(
+                viewSize.width * Random().nextDouble(),
+                viewSize.height * 1.125,
+                0,
+              ),
+            );
           } else {
             obj.move(Sp3dV3D(0, viewSize.height * 1.125, 0));
           }
@@ -107,8 +113,8 @@ class _InterpolationSnapshot {
   Float64List curr;
 
   _InterpolationSnapshot(this.obj)
-      : prev = Float64List(0),
-        curr = Float64List(0) {
+    : prev = Float64List(0),
+      curr = Float64List(0) {
     reset();
   }
 
@@ -182,8 +188,9 @@ class _ElementsFlowViewState extends State<ElementsFlowView>
     super.initState();
     _light = Sp3dLight(Sp3dV3D(0, 0, -1), minBrightness: widget.minBrightness);
     _camera = Sp3dOrthographicCamera(
-        Sp3dV3D(widget.viewSize.width / 2, widget.viewSize.height / 2, 3000),
-        6000);
+      Sp3dV3D(widget.viewSize.width / 2, widget.viewSize.height / 2, 3000),
+      6000,
+    );
     _snapshots = [
       for (Sp3dObj i in widget.frontLayerElements) _InterpolationSnapshot(i),
       for (Sp3dObj i in widget.backLayerElements) _InterpolationSnapshot(i),
@@ -249,11 +256,13 @@ class _ElementsFlowViewState extends State<ElementsFlowView>
         List<Sp3dObj> frontErrObjs = await _frontWorld!.initImages();
         if (backErrObjs.isNotEmpty) {
           debugPrint(
-              "ElementsFlowView: Caught Sp3dMaterial error in backLayerElements. The image index is invalid or the image cannot be loaded.");
+            "ElementsFlowView: Caught Sp3dMaterial error in backLayerElements. The image index is invalid or the image cannot be loaded.",
+          );
         }
         if (frontErrObjs.isNotEmpty) {
           debugPrint(
-              "ElementsFlowView: Caught Sp3dMaterial Error in frontLayerElements. The image index is invalid or the image cannot be loaded.");
+            "ElementsFlowView: Caught Sp3dMaterial Error in frontLayerElements. The image index is invalid or the image cannot be loaded.",
+          );
         }
         if (mounted) {
           setState(() {

@@ -1,5 +1,6 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:sakura_blizzard/sakura_blizzard.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
@@ -34,13 +35,12 @@ class _MyAppState extends State<MyApp> {
     const fps = 60;
     if (_selectedIndex == 0) {
       return SakuraBlizzardView(
-          viewSize: Size(w, h),
-          fps: fps,
-          child: const Center(
-              child: Text(
-            "Sakura",
-            style: TextStyle(fontSize: 72),
-          )));
+        viewSize: Size(w, h),
+        fps: fps,
+        child: const Center(
+          child: Text("Sakura", style: TextStyle(fontSize: 72)),
+        ),
+      );
     } else if (_selectedIndex == 1) {
       final random = Random();
       return CustomFallView(
@@ -48,8 +48,11 @@ class _MyAppState extends State<MyApp> {
         fps: fps,
         objCreation: (isFront, viewSize) {
           final double size = 8 + random.nextDouble() * 16;
-          final Sp3dObj r =
-              UtilSakuraCreator.sakuraPetal(size / 1.5, size, size / 6);
+          final Sp3dObj r = UtilSakuraCreator.sakuraPetal(
+            size / 1.5,
+            size,
+            size / 6,
+          );
           r.physics = DirectionalConfettiHirahiraPhysics(
             Size(w, h),
             // Upward direction, strength 25
@@ -69,10 +72,8 @@ class _MyAppState extends State<MyApp> {
         },
         enablePositionReset: false,
         child: const Center(
-            child: Text(
-          "Sakura Pop",
-          style: TextStyle(fontSize: 72),
-        )),
+          child: Text("Sakura Pop", style: TextStyle(fontSize: 72)),
+        ),
       );
     } else if (_selectedIndex == 2) {
       return AssetImageFallView(
@@ -98,25 +99,29 @@ class _MyAppState extends State<MyApp> {
         sizeCreation: (b) => const VRange(min: 8, max: 32).getRandomInRange(),
         enablePositionReset: false,
         child: const Center(
-            child: Text(
-          "Image Pop",
-          style: TextStyle(fontSize: 72),
-        )),
+          child: Text("Image Pop", style: TextStyle(fontSize: 72)),
+        ),
       );
     } else {
       return RainFallView(
-          viewSize: Size(w, h),
-          fps: fps,
-          child: Row(children: [
+        viewSize: Size(w, h),
+        fps: fps,
+        child: Row(
+          children: [
             Expanded(
-                child: Container(
-                    color: Colors.black,
-                    child: const Center(
-                        child: Text(
-                      "Rain",
-                      style: TextStyle(fontSize: 72, color: Colors.white),
-                    ))))
-          ]));
+              child: Container(
+                color: Colors.black,
+                child: const Center(
+                  child: Text(
+                    "Rain",
+                    style: TextStyle(fontSize: 72, color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -129,38 +134,45 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     final double w = MediaQuery.of(context).size.width;
-    final double h = MediaQuery.of(context).size.height -
+    final double h =
+        MediaQuery.of(context).size.height -
         MediaQuery.of(context).padding.top -
         kBottomNavigationBarHeight -
         kToolbarHeight;
     return MaterialApp(
-        title: 'SakuraBlizzard',
-        home: Scaffold(
-            appBar: AppBar(
-              title: const Text(
-                'SakuraBlizzard',
-                style: TextStyle(color: Colors.white),
-              ),
-              backgroundColor: Colors.pinkAccent[100],
+      title: 'SakuraBlizzard',
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'SakuraBlizzard',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.pinkAccent[100],
+        ),
+        backgroundColor: Colors.white,
+        body: _getView(w, h),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _bottomBarCallback,
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(icon: Icon(Icons.yard), label: "Sakura"),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.yard),
+              label: "Sakura Pop",
             ),
-            backgroundColor: Colors.white,
-            body: _getView(w, h),
-            bottomNavigationBar: BottomNavigationBar(
-              currentIndex: _selectedIndex,
-              onTap: _bottomBarCallback,
-              items: const <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                    icon: Icon(Icons.yard), label: "Sakura"),
-                BottomNavigationBarItem(
-                    icon: Icon(Icons.yard), label: "Sakura Pop"),
-                BottomNavigationBarItem(
-                    icon: Icon(Icons.image), label: "Image"),
-                BottomNavigationBarItem(
-                    icon: Icon(Icons.image), label: "Image Pop"),
-                BottomNavigationBarItem(
-                    icon: Icon(Icons.water_drop), label: "Rain"),
-              ],
-              type: BottomNavigationBarType.fixed,
-            )));
+            BottomNavigationBarItem(icon: Icon(Icons.image), label: "Image"),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.image),
+              label: "Image Pop",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.water_drop),
+              label: "Rain",
+            ),
+          ],
+          type: BottomNavigationBarType.fixed,
+        ),
+      ),
+    );
   }
 }

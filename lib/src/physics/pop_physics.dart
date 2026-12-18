@@ -61,8 +61,8 @@ class PopPhysics extends Sp3dPhysics {
     double? rotationSpeed,
     double? rotationDirection,
     this.fps = 60,
-  })  : _vx = 0,
-        _vy = 0 {
+  }) : _vx = 0,
+       _vy = 0 {
     final Random random = Random();
 
     // ランダムな方向（全方位）と強さで初速を設定

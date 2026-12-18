@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 import 'package:sakura_blizzard/sakura_blizzard.dart';
@@ -48,21 +48,22 @@ class SnowFallView extends StatefulWidget {
   /// while loading. If false, the child will be displayed.
   /// * [enablePositionReset] : Specifies whether the object's position is
   /// reset after it falls. Set to false for one-time effects.
-  const SnowFallView(
-      {required this.child,
-      required this.viewSize,
-      this.isRandomPositionY = true,
-      this.frontObjNum = 20,
-      this.backObjNum = 20,
-      this.frontObjSize = const VRange(min: 4, max: 16),
-      this.backObjSize = const VRange(min: 4, max: 16),
-      this.dropType = EnumDropType.basicDrop,
-      this.fps = 60,
-      this.minBrightness = 0.0,
-      this.customPhysicsCreation,
-      this.showIndicatorOnLoading = true,
-      this.enablePositionReset = true,
-      super.key});
+  const SnowFallView({
+    required this.child,
+    required this.viewSize,
+    this.isRandomPositionY = true,
+    this.frontObjNum = 20,
+    this.backObjNum = 20,
+    this.frontObjSize = const VRange(min: 4, max: 16),
+    this.backObjSize = const VRange(min: 4, max: 16),
+    this.dropType = EnumDropType.basicDrop,
+    this.fps = 60,
+    this.minBrightness = 0.0,
+    this.customPhysicsCreation,
+    this.showIndicatorOnLoading = true,
+    this.enablePositionReset = true,
+    super.key,
+  });
 
   @override
   State<SnowFallView> createState() => _SnowFallViewState();
@@ -96,8 +97,13 @@ class SnowFallView extends StatefulWidget {
       r.rotate(r.physics!.rotateAxis!, Random().nextDouble() * 360 * pi / 180);
     }
     if (isRandomPositionY) {
-      r.move(Sp3dV3D(viewSize.width * Random().nextDouble(),
-          (viewSize.height * 1.125) * Random().nextDouble(), 0));
+      r.move(
+        Sp3dV3D(
+          viewSize.width * Random().nextDouble(),
+          (viewSize.height * 1.125) * Random().nextDouble(),
+          0,
+        ),
+      );
     } else {
       r.move(Sp3dV3D(viewSize.width * Random().nextDouble(), 0, 0));
     }
@@ -124,18 +130,20 @@ class _SnowFallViewState extends State<SnowFallView> {
   Widget build(BuildContext context) {
     // Change detection handling for platforms where window sizes change.
     // Force reconfiguration by UniqueKey.
-    return LayoutBuilder(builder: (context, boxConstraints) {
-      return ElementsFlowView(
-        viewSize: widget.viewSize,
-        frontLayerElements: _frontObjs,
-        backLayerElements: _backObjs,
-        minBrightness: widget.minBrightness,
-        fps: widget.fps,
-        key: UniqueKey(),
-        showIndicatorOnLoading: widget.showIndicatorOnLoading,
-        enablePositionReset: widget.enablePositionReset,
-        child: widget.child,
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, boxConstraints) {
+        return ElementsFlowView(
+          viewSize: widget.viewSize,
+          frontLayerElements: _frontObjs,
+          backLayerElements: _backObjs,
+          minBrightness: widget.minBrightness,
+          fps: widget.fps,
+          key: UniqueKey(),
+          showIndicatorOnLoading: widget.showIndicatorOnLoading,
+          enablePositionReset: widget.enablePositionReset,
+          child: widget.child,
+        );
+      },
+    );
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 
@@ -18,8 +18,13 @@ class UtilImageTileCreator {
   ///
   /// * [imageIndex] : The image index in Sp3dObj.
   static Sp3dMaterial _getImageMaterial(int imageIndex) {
-    return Sp3dMaterial(Colors.white, true, 0, Colors.white,
-        imageIndex: imageIndex);
+    return Sp3dMaterial(
+      Colors.white,
+      true,
+      0,
+      Colors.white,
+      imageIndex: imageIndex,
+    );
   }
 
   /// (en)Generates the coordinates of a quadrilateral tile with the (0,0,0) point as the center.
@@ -40,7 +45,7 @@ class UtilImageTileCreator {
       Sp3dV3D(startX, startY, zPosition),
       Sp3dV3D(startX, endY, zPosition),
       Sp3dV3D(endX, endY, zPosition),
-      Sp3dV3D(endX, startY, zPosition)
+      Sp3dV3D(endX, startY, zPosition),
     ];
   }
 
@@ -61,18 +66,30 @@ class UtilImageTileCreator {
   ///
   /// Returns 3d cube obj.
   static Sp3dObj imageTile(
-      double objSize, Uint8List frontImage, Uint8List backImage,
-      {double zDistance = 0.0002}) {
+    double objSize,
+    Uint8List frontImage,
+    Uint8List backImage, {
+    double zDistance = 0.0002,
+  }) {
     List<Sp3dV3D> front = _tileV3d(objSize, objSize, zDistance / 2);
-    List<Sp3dV3D> back =
-        _tileV3d(objSize, objSize, -1 * zDistance / 2).reversed.toList();
+    List<Sp3dV3D> back = _tileV3d(
+      objSize,
+      objSize,
+      -1 * zDistance / 2,
+    ).reversed.toList();
     List<Sp3dFragment> fragments = [];
     Sp3dFace frontFace = Sp3dFace(UtilSp3dList.getIndexes(front, 0), 0);
-    Sp3dFace backFace =
-        Sp3dFace(UtilSp3dList.getIndexes(back, front.length), 1);
+    Sp3dFace backFace = Sp3dFace(
+      UtilSp3dList.getIndexes(back, front.length),
+      1,
+    );
     fragments.add(Sp3dFragment([frontFace, backFace]));
     front.addAll(back);
-    return Sp3dObj(front, fragments,
-        [_getImageMaterial(0), _getImageMaterial(1)], [frontImage, backImage]);
+    return Sp3dObj(
+      front,
+      fragments,
+      [_getImageMaterial(0), _getImageMaterial(1)],
+      [frontImage, backImage],
+    );
   }
 }

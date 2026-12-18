@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 import 'package:sakura_blizzard/sakura_blizzard.dart';
@@ -56,25 +56,26 @@ class RainFallView extends StatefulWidget {
   /// while loading. If false, the child will be displayed.
   /// * [enablePositionReset] : Specifies whether the object's position is
   /// reset after it falls. Set to false for one-time effects.
-  const RainFallView(
-      {required this.child,
-      required this.viewSize,
-      this.isRandomPositionY = true,
-      this.frontObjNum = 30,
-      this.backObjNum = 30,
-      this.frontObjHeight = const VRange(min: 20, max: 140),
-      this.frontObjWidth = const VRange(min: 1, max: 3),
-      this.frontObjColor = Colors.white,
-      this.backObjHeight = const VRange(min: 20, max: 120),
-      this.backObjWidth = const VRange(min: 1, max: 2),
-      this.backObjColor = Colors.blueGrey,
-      this.dropType = EnumDropType.rainDrop,
-      this.fps = 60,
-      this.minBrightness = 0.93,
-      this.customPhysicsCreation,
-      this.showIndicatorOnLoading = true,
-      this.enablePositionReset = true,
-      super.key});
+  const RainFallView({
+    required this.child,
+    required this.viewSize,
+    this.isRandomPositionY = true,
+    this.frontObjNum = 30,
+    this.backObjNum = 30,
+    this.frontObjHeight = const VRange(min: 20, max: 140),
+    this.frontObjWidth = const VRange(min: 1, max: 3),
+    this.frontObjColor = Colors.white,
+    this.backObjHeight = const VRange(min: 20, max: 120),
+    this.backObjWidth = const VRange(min: 1, max: 2),
+    this.backObjColor = Colors.blueGrey,
+    this.dropType = EnumDropType.rainDrop,
+    this.fps = 60,
+    this.minBrightness = 0.93,
+    this.customPhysicsCreation,
+    this.showIndicatorOnLoading = true,
+    this.enablePositionReset = true,
+    super.key,
+  });
 
   @override
   State<RainFallView> createState() => _RainFallViewState();
@@ -106,14 +107,22 @@ class RainFallView extends StatefulWidget {
     final double objW = targetWidth.getRandomInRange();
     final double objH = targetHeight.getRandomInRange();
     final Sp3dObj r = UtilRainCreator.rain(
-        objW, objH, objColor); // UtilSp3dGeometry.tile(objW, objH, 1, 1);
+      objW,
+      objH,
+      objColor,
+    ); // UtilSp3dGeometry.tile(objW, objH, 1, 1);
     r.physics = _getDropPhysics(fps);
     if (r.physics!.rotateAxis != null) {
       // r.rotate(r.physics!.rotateAxis!, Random().nextDouble() * 360 * pi / 180);
     }
     if (isRandomPositionY) {
-      r.move(Sp3dV3D(viewSize.width * Random().nextDouble(),
-          (viewSize.height * 1.125) * Random().nextDouble(), 0));
+      r.move(
+        Sp3dV3D(
+          viewSize.width * Random().nextDouble(),
+          (viewSize.height * 1.125) * Random().nextDouble(),
+          0,
+        ),
+      );
     } else {
       r.move(Sp3dV3D(viewSize.width * Random().nextDouble(), 0, 0));
     }
@@ -129,12 +138,22 @@ class _RainFallViewState extends State<RainFallView> {
   void initState() {
     super.initState();
     for (int i = 0; i < widget.frontObjNum; i++) {
-      _frontObjs.add(widget.createObj(
-          widget.frontObjWidth, widget.frontObjHeight, widget.frontObjColor));
+      _frontObjs.add(
+        widget.createObj(
+          widget.frontObjWidth,
+          widget.frontObjHeight,
+          widget.frontObjColor,
+        ),
+      );
     }
     for (int i = 0; i < widget.backObjNum; i++) {
-      _backObjs.add(widget.createObj(
-          widget.backObjWidth, widget.backObjHeight, widget.backObjColor));
+      _backObjs.add(
+        widget.createObj(
+          widget.backObjWidth,
+          widget.backObjHeight,
+          widget.backObjColor,
+        ),
+      );
     }
   }
 
@@ -142,18 +161,20 @@ class _RainFallViewState extends State<RainFallView> {
   Widget build(BuildContext context) {
     // Change detection handling for platforms where window sizes change.
     // Force reconfiguration by UniqueKey.
-    return LayoutBuilder(builder: (context, boxConstraints) {
-      return ElementsFlowView(
-        viewSize: widget.viewSize,
-        frontLayerElements: _frontObjs,
-        backLayerElements: _backObjs,
-        minBrightness: widget.minBrightness,
-        fps: widget.fps,
-        key: UniqueKey(),
-        showIndicatorOnLoading: widget.showIndicatorOnLoading,
-        enablePositionReset: widget.enablePositionReset,
-        child: widget.child,
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, boxConstraints) {
+        return ElementsFlowView(
+          viewSize: widget.viewSize,
+          frontLayerElements: _frontObjs,
+          backLayerElements: _backObjs,
+          minBrightness: widget.minBrightness,
+          fps: widget.fps,
+          key: UniqueKey(),
+          showIndicatorOnLoading: widget.showIndicatorOnLoading,
+          enablePositionReset: widget.enablePositionReset,
+          child: widget.child,
+        );
+      },
+    );
   }
 }

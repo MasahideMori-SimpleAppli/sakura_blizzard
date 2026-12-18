@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakura_blizzard/sakura_blizzard.dart';
 import 'package:simple_3d/simple_3d.dart';
@@ -14,17 +14,23 @@ Sp3dObj _createObj(double y) {
 }
 
 Future<List<double>> _recordCenterY(
-    WidgetTester tester, Sp3dObj obj, Size viewSize, int frames) async {
-  await tester.pumpWidget(MaterialApp(
-    home: ElementsFlowView(
-      viewSize: viewSize,
-      frontLayerElements: [obj],
-      backLayerElements: const [],
-      fps: 60,
-      resetRandomX: false,
-      child: const SizedBox(),
+  WidgetTester tester,
+  Sp3dObj obj,
+  Size viewSize,
+  int frames,
+) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: ElementsFlowView(
+        viewSize: viewSize,
+        frontLayerElements: [obj],
+        backLayerElements: const [],
+        fps: 60,
+        resetRandomX: false,
+        child: const SizedBox(),
+      ),
     ),
-  ));
+  );
   final List<double> ys = [];
   for (int i = 0; i < frames; i++) {
     await tester.pump(_frame144);
@@ -34,14 +40,19 @@ Future<List<double>> _recordCenterY(
 }
 
 void main() {
-  testWidgets('Movement is smooth when display rate differs from fps',
-      (tester) async {
+  testWidgets('Movement is smooth when display rate differs from fps', (
+    tester,
+  ) async {
     final Sp3dObj obj = _createObj(500);
-    final List<double> ys =
-        await _recordCenterY(tester, obj, const Size(100, 1000), 288);
+    final List<double> ys = await _recordCenterY(
+      tester,
+      obj,
+      const Size(100, 1000),
+      288,
+    );
     // 60fps基準で1ステップ1の速度なので、144Hzでは1フレームあたり60/144進む。
     final List<double> deltas = [
-      for (int i = 145; i < ys.length; i++) ys[i - 1] - ys[i]
+      for (int i = 145; i < ys.length; i++) ys[i - 1] - ys[i],
     ];
     for (final double d in deltas) {
       expect(d, closeTo(60 / 144, 0.01));
@@ -55,7 +66,7 @@ void main() {
     final Sp3dObj obj = _createObj(0);
     final List<double> ys = await _recordCenterY(tester, obj, viewSize, 144);
     final List<double> jumps = [
-      for (int i = 1; i < ys.length; i++) ys[i] - ys[i - 1]
+      for (int i = 1; i < ys.length; i++) ys[i] - ys[i - 1],
     ].where((d) => d > 1).toList();
     // ワープは1フレームで完了し、途中の位置が描画されないこと。
     expect(jumps.length, 1);

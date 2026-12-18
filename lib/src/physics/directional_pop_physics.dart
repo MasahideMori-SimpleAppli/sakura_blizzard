@@ -69,8 +69,8 @@ class DirectionalPopPhysics extends Sp3dPhysics {
     double? rotationSpeed,
     double? rotationDirection,
     this.fps = 60,
-  })  : _vx = 0,
-        _vy = 0 {
+  }) : _vx = 0,
+       _vy = 0 {
     final Random random = Random();
 
     // direction の大きさを基本速度として使用

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_3d/simple_3d.dart';
 import 'package:util_simple_3d/util_simple_3d.dart';
 
@@ -28,7 +28,7 @@ class UtilRainCreator {
       Sp3dV3D(startX, startY, zPosition),
       Sp3dV3D(startX, endY, zPosition),
       Sp3dV3D(endX, endY, zPosition),
-      Sp3dV3D(endX, startY, zPosition)
+      Sp3dV3D(endX, startY, zPosition),
     ];
   }
 
@@ -43,10 +43,13 @@ class UtilRainCreator {
   /// Returns 3d cube obj.
   static Sp3dObj rain(double width, double height, Color objColor) {
     List<Sp3dV3D> vertices = _tileV3d(width, height, 0);
-    return Sp3dObj(vertices, [
-      Sp3dFragment([Sp3dFace(UtilSp3dList.getIndexes(vertices, 0), 0)])
-    ], [
-      Sp3dMaterial(objColor, true, 0, objColor)
-    ], []);
+    return Sp3dObj(
+      vertices,
+      [
+        Sp3dFragment([Sp3dFace(UtilSp3dList.getIndexes(vertices, 0), 0)]),
+      ],
+      [Sp3dMaterial(objColor, true, 0, objColor)],
+      [],
+    );
   }
 }
